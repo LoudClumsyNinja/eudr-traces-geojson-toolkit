@@ -1,6 +1,6 @@
 {
   "name": "eudr-traces-geojson-toolkit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Zero-dependency Node.js ESM & Python CLI validator + test fixtures for EU TRACES NT EUDR GeoJSON Specification v1.5 (Regulation EU 2023/1115)",
   "type": "module",
   "main": "./lint_traces_geojson.mjs",

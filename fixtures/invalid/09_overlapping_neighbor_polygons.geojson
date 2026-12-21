@@ -1,0 +1,79 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "PlotID": "CI-COOP-14",
+        "ProducerName": "Parcelle Kouadio Nord",
+        "ProducerCountry": "CI",
+        "ProductionPlace": "Daloa (CI)",
+        "Area": 11.45
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -6.462,
+              6.88
+            ],
+            [
+              -6.458,
+              6.88
+            ],
+            [
+              -6.458,
+              6.884
+            ],
+            [
+              -6.462,
+              6.884
+            ],
+            [
+              -6.462,
+              6.88
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "PlotID": "CI-COOP-15",
+        "ProducerName": "Parcelle Konan Est (Overlapping Walk)",
+        "ProducerCountry": "CI",
+        "ProductionPlace": "Daloa (CI)",
+        "Area": 11.45
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -6.46,
+              6.881
+            ],
+            [
+              -6.456,
+              6.881
+            ],
+            [
+              -6.456,
+              6.885
+            ],
+            [
+              -6.46,
+              6.885
+            ],
+            [
+              -6.46,
+              6.881
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -48,6 +48,38 @@ function round6(n) {
   return Math.round(n * 1e6) / 1e6;
 }
 
+
+function ptSegDist(pt, a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1];
+  const lsq = dx * dx + dy * dy;
+  if (lsq <= 0) return Math.hypot(pt[0] - a[0], pt[1] - a[1]);
+  const t = Math.max(0, Math.min(1, ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / lsq));
+  return Math.hypot(pt[0] - (a[0] + t * dx), pt[1] - (a[1] + t * dy));
+}
+
+function ptStrictlyInside(pt, ring, box) {
+  if (pt[0] <= box[0] + 1e-7 || pt[0] >= box[2] - 1e-7 || pt[1] <= box[1] + 1e-7 || pt[1] >= box[3] - 1e-7) return false;
+  for (let i = 0; i < ring.length - 1; i += 1) {
+    if (ptSegDist(pt, ring[i], ring[i + 1]) <= 1.5e-6) return false;
+  }
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], yi = ring[i][1];
+    const xj = ring[j][0], yj = ring[j][1];
+    if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < ((xj - xi) * (pt[1] - yi)) / ((yj - yi) || 1e-15) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function segsProperlyCross(a1, a2, b1, b2) {
+  const eps = 1.5e-6;
+  if (ptSegDist(a1, b1, b2) <= eps || ptSegDist(a2, b1, b2) <= eps || ptSegDist(b1, a1, a2) <= eps || ptSegDist(b2, a1, a2) <= eps) return false;
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const d1 = cross(b1, b2, a1), d2 = cross(b1, b2, a2);
+  const d3 = cross(a1, a2, b1), d4 = cross(a1, a2, b2);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+
 function isFiniteNumber(val) {
   return typeof val === 'number' && Number.isFinite(val);
 }
@@ -92,6 +124,8 @@ export function lintGeoJsonFile(filePath) {
   if (features.length > MAX_PLOTS_PER_DDS) {
     issues.push(`OVER_200_PLOTS: ${features.length} features exceed EU TRACES NT 200-plot DDS batch limit`);
   }
+
+  const validPolys = [];
 
   features.forEach((feat, index) => {
     const tag = `Feature #${index + 1}`;
@@ -171,11 +205,36 @@ export function lintGeoJsonFile(filePath) {
       }
       if (geodesicAreaHa(ring) <= 0.0) {
         issues.push(`${tag} ZERO_AREA_POLYGON`);
+      } else if (validPolys.length < 300 && ring.every((pt) => isFiniteNumber(pt[0]) && isFiniteNumber(pt[1]) && Math.abs(pt[0]) <= 180 && Math.abs(pt[1]) <= 90)) {
+        const xs = ring.map((p) => p[0]);
+        const ys = ring.map((p) => p[1]);
+        const box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        const nOpen = Math.max(1, ring.length - 1);
+        const ctr = [xs.slice(0, -1).reduce((a, b) => a + b, 0) / nOpen, ys.slice(0, -1).reduce((a, b) => a + b, 0) / nOpen];
+        const samples = [ctr, ...ring.slice(0, -1)];
+        validPolys.push({ pid: String(props.PlotID || tag), ring, box, samples });
       }
     } else {
       issues.push(`${tag} UNSUPPORTED_GEOMETRY_TYPE: ${JSON.stringify(gtype)} (flatten MultiPolygon into Polygon features for safest TRACES ingest)`);
     }
   });
+
+  for (let i = 0; i < validPolys.length; i += 1) {
+    const a = validPolys[i];
+    for (let j = i + 1; j < validPolys.length; j += 1) {
+      const b = validPolys[j];
+      if (a.box[2] <= b.box[0] + 1e-6 || b.box[2] <= a.box[0] + 1e-6 || a.box[3] <= b.box[1] + 1e-6 || b.box[3] <= a.box[1] + 1e-6) continue;
+      let hit = a.samples.some((pt) => ptStrictlyInside(pt, b.ring, b.box)) || b.samples.some((pt) => ptStrictlyInside(pt, a.ring, a.box));
+      if (!hit) {
+        for (let ia = 0; ia < a.ring.length - 1 && !hit; ia += 1) {
+          for (let ib = 0; ib < b.ring.length - 1; ib += 1) {
+            if (segsProperlyCross(a.ring[ia], a.ring[ia + 1], b.ring[ib], b.ring[ib + 1])) { hit = true; break; }
+          }
+        }
+      }
+      if (hit) issues.push(`POLYGON_BOUNDARY_OVERLAP: ${a.pid} and ${b.pid} overlap in interior production area`);
+    }
+  }
 
   return issues;
 }

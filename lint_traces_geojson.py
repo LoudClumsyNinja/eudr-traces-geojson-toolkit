@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-Zero-dependency CLI linter for EU TRACES NT EUDR GeoJSON Specification v1.5.
-Checks pure .geojson / .json files locally (Python 3.9+ standard library only).
+Zero-dependency CLI linter for EU TRACES NT EUDR GeoJSON Specification v1.5 (v1.2.0).
+Checks pure .geojson / .json files locally (Python 3.9+ standard library only), including
+pairwise polygon-to-polygon interior overlap screening across multi-plot batches.
 
 For binary/non-GeoJSON supplier files (.zip ESRI Shapefile, .xlsx Excel, .kmz/.kml,
-.gpx, UTM meters, WhatsApp DMS), safe polygon hole splitting, JRC/GFW satellite
-pre-checks, and 14-Step Article 10(2) PDF dossiers, use: https://trace-guard-eudr.com/
+.gpx, UTM meters, WhatsApp DMS), 1-click legacy datum shifts (SAD69/PSAD56/Arc 1960),
+safe polygon hole splitting, per-plot JRC/GFW satellite schedules, and 14-Step Article 10(2)
+PDF dossiers, use: https://trace-guard-eudr.com/
 """
 from __future__ import annotations
 
@@ -43,6 +45,43 @@ def has_6_decimals_in_raw(num: float) -> bool:
     return isinstance(num, (int, float)) and not isinstance(num, bool) and math.isfinite(num)
 
 
+def _pt_seg_dist(pt: tuple[float, float], a: list[float], b: list[float]) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    lsq = dx * dx + dy * dy
+    if lsq <= 0.0:
+        return math.hypot(pt[0] - a[0], pt[1] - a[1])
+    t = max(0.0, min(1.0, ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / lsq))
+    return math.hypot(pt[0] - (a[0] + t * dx), pt[1] - (a[1] + t * dy))
+
+
+def _pt_strictly_inside(pt: tuple[float, float], ring: list[list[float]], bbox: tuple[float, float, float, float]) -> bool:
+    if pt[0] <= bbox[0] + 1e-7 or pt[0] >= bbox[2] - 1e-7 or pt[1] <= bbox[1] + 1e-7 or pt[1] >= bbox[3] - 1e-7:
+        return False
+    for i in range(len(ring) - 1):
+        if _pt_seg_dist(pt, ring[i], ring[i + 1]) <= 1.5e-6:
+            return False
+    inside = False
+    j = len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i][0], ring[i][1]
+        xj, yj = ring[j][0], ring[j][1]
+        if (yi > pt[1]) != (yj > pt[1]) and pt[0] < (xj - xi) * (pt[1] - yi) / ((yj - yi) or 1e-15) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def _segs_properly_cross(a1: list[float], a2: list[float], b1: list[float], b2: list[float]) -> bool:
+    eps = 1.5e-6
+    if (_pt_seg_dist((a1[0], a1[1]), b1, b2) <= eps or _pt_seg_dist((a2[0], a2[1]), b1, b2) <= eps
+            or _pt_seg_dist((b1[0], b1[1]), a1, a2) <= eps or _pt_seg_dist((b2[0], b2[1]), a1, a2) <= eps):
+        return False
+    cross = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    d1, d2 = cross(b1, b2, a1), cross(b1, b2, a2)
+    d3, d4 = cross(a1, a2, b1), cross(a1, a2, b2)
+    return ((d1 > 0 and d2 < 0) or (d1 < 0 and d2 > 0)) and ((d3 > 0 and d4 < 0) or (d3 < 0 and d4 > 0))
+
+
 def lint_file(path: Path) -> list[str]:
     issues: list[str] = []
     size = path.stat().st_size
@@ -66,6 +105,8 @@ def lint_file(path: Path) -> list[str]:
 
     if len(features) > MAX_PLOTS_PER_DDS:
         issues.append(f"OVER_200_PLOTS: {len(features)} features exceed EU TRACES NT 200-plot DDS batch limit")
+
+    valid_polys: list[tuple[str, list[list[float]], tuple[float, float, float, float], list[tuple[float, float]]]] = []
 
     for idx, feat in enumerate(features, 1):
         tag = f"Feature #{idx}"
@@ -110,10 +151,12 @@ def lint_file(path: Path) -> list[str]:
                 continue
             if any(len(pt) > 2 for pt in ring if isinstance(pt, list)):
                 issues.append(f"{tag} 3D_ALTITUDE_PRESENT: Polygon vertices include 3D Z elevation")
+            out_bounds = False
             for pt in ring:
                 lon, lat = pt[0], pt[1]
                 if not (-180 <= lon <= 180 and -90 <= lat <= 90):
                     issues.append(f"{tag} OUT_OF_BOUNDS_WGS84: [{lon}, {lat}] outside WGS-84 bounds")
+                    out_bounds = True
                     break
             if [round(ring[0][0], 6), round(ring[0][1], 6)] != [round(ring[-1][0], 6), round(ring[-1][1], 6)]:
                 issues.append(f"{tag} UNCLOSED_RING: first vertex {ring[0]} != last vertex {ring[-1]}")
@@ -126,8 +169,36 @@ def lint_file(path: Path) -> list[str]:
             ha = geodesic_area_ha(ring)
             if ha <= 0.0:
                 issues.append(f"{tag} ZERO_AREA_POLYGON")
+            elif not out_bounds and len(valid_polys) < 300:
+                xs = [p[0] for p in ring]
+                ys = [p[1] for p in ring]
+                bbox = (min(xs), min(ys), max(xs), max(ys))
+                ctr = (sum(xs[:-1]) / max(1, len(xs) - 1), sum(ys[:-1]) / max(1, len(ys) - 1))
+                samples = [ctr] + [(ring[k][0], ring[k][1]) for k in range(len(ring) - 1)]
+                pid = str(props.get("PlotID") or tag)
+                valid_polys.append((pid, ring, bbox, samples))
         else:
             issues.append(f"{tag} UNSUPPORTED_GEOMETRY_TYPE: {gtype!r} (flatten MultiPolygon into Polygon features for safest TRACES ingest)")
+
+    for i in range(len(valid_polys)):
+        pid_a, ring_a, box_a, samp_a = valid_polys[i]
+        for j in range(i + 1, len(valid_polys)):
+            pid_b, ring_b, box_b, samp_b = valid_polys[j]
+            if box_a[2] <= box_b[0] + 1e-6 or box_b[2] <= box_a[0] + 1e-6 or box_a[3] <= box_b[1] + 1e-6 or box_b[3] <= box_a[1] + 1e-6:
+                continue
+            hit = any(_pt_strictly_inside(pt, ring_b, box_b) for pt in samp_a) or any(
+                _pt_strictly_inside(pt, ring_a, box_a) for pt in samp_b
+            )
+            if not hit:
+                for ia in range(len(ring_a) - 1):
+                    for ib in range(len(ring_b) - 1):
+                        if _segs_properly_cross(ring_a[ia], ring_a[ia + 1], ring_b[ib], ring_b[ib + 1]):
+                            hit = True
+                            break
+                    if hit:
+                        break
+            if hit:
+                issues.append(f"POLYGON_BOUNDARY_OVERLAP: {pid_a} and {pid_b} overlap in interior production area")
 
     return issues
 
@@ -149,7 +220,7 @@ def main() -> int:
         else:
             print(f"[PASS] {f} — EU TRACES NT Spec v1.5 compliant")
     if any_fail:
-        print("\nAuto-repair polygons, split holes, or convert .zip Shapefile / .xlsx / .kmz in browser RAM: https://trace-guard-eudr.com/")
+        print("\nAuto-repair polygons, split holes, shift legacy SAD69/Arc 1960 datums, or convert .zip Shapefile / .xlsx / .kmz in browser RAM: https://trace-guard-eudr.com/")
         return 1
     return 0
 

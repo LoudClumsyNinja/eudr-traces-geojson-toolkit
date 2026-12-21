@@ -1,4 +1,4 @@
-# EU TRACES NT EUDR GeoJSON Specification v1.5 Toolkit, CLI Linters (Python & Node.js) & Test Fixtures (`v1.1.0`)
+# EU TRACES NT EUDR GeoJSON Specification v1.5 Toolkit, CLI Linters (Python & Node.js) & Test Fixtures (`v1.2.0`)
 
 Open-source technical reference, zero-dependency **Python 3.9+** (`lint_traces_geojson.py`) and **Node.js 18+ ESM** (`lint_traces_geojson.mjs`) CLI schema linters, origin exporter playbooks, and canonical `valid/` vs. `invalid/` test fixtures for **Regulation (EU) 2023/1115 (EU Deforestation Regulation — EUDR)** geolocation submissions to the European Commission **EU TRACES NT** portal (**EUDR GeoJSON File Description v1.5**).
 
@@ -54,7 +54,8 @@ Cooperative Excel workbooks often contain blank formulas that evaluate to `0.000
 ## 3. Origin Exporter Deep-Dive Guides
 
 1. **[Brazil SICAR / CAR `.zip` ESRI Shapefile to EUDR TRACES GeoJSON (`docs/BRAZIL_SICAR_CAR_SHAPEFILE_TO_EUDR_TRACES.md`)](docs/BRAZIL_SICAR_CAR_SHAPEFILE_TO_EUDR_TRACES.md)** — `SIRGAS 2000 UTM Zone 18S–25S` reprojection, legacy `SAD69` `50–90 m` datum shift warnings, splitting `Reserva Legal` / `APP` interior holes, `AREA_IMOVEL` vs. production `talhão`, and Sept 2026 cattle leather `HS 4101/4104/4107` exemption.
-2. **[Vietnam, Indonesia, West Africa & Andean Cooperative Playbook (`docs/VIETNAM_INDONESIA_WEST_AFRICA_EXPORTER_GUIDE.md`)](docs/VIETNAM_INDONESIA_WEST_AFRICA_EXPORTER_GUIDE.md)** — Smallholder `<= 4 ha` `Point` missing-`Area` (`4.0 ha` default) trap, multi-tab `.xlsx` & `.kmz`/`.gpx` perimeter track fixes, `<= 200`-plot DDS splitting, and personalized `?ref=supplier` free pre-check links.
+2. **[Vietnam, Indonesia, West Africa & Andean Cooperative Playbook (`docs/VIETNAM_INDONESIA_WEST_AFRICA_EXPORTER_GUIDE.md`)](docs/VIETNAM_INDONESIA_WEST_AFRICA_EXPORTER_GUIDE.md)**
+3. **[Polygon Boundary Overlaps & Legacy Datum Shifts (`SAD69` · `PSAD56` · `Arc 1960` · `Adindan` -> `WGS-84`) (`docs/EUDR_POLYGON_OVERLAP_AND_LEGACY_DATUM_SHIFTS.md`)](docs/EUDR_POLYGON_OVERLAP_AND_LEGACY_DATUM_SHIFTS.md)** — Avoiding false positives on shared cadastral fence borders while catching interior cooperative overlaps and `60–400 m` regional datum offsets. — Smallholder `<= 4 ha` `Point` missing-`Area` (`4.0 ha` default) trap, multi-tab `.xlsx` & `.kmz`/`.gpx` perimeter track fixes, `<= 200`-plot DDS splitting, and personalized `?ref=supplier` free pre-check links.
 
 If you cannot upload confidential supplier lists to third-party cloud servers, **[TraceGuard EUDR](https://trace-guard-eudr.com/)** parses `.zip` Shapefiles, `.xlsx`, `.kmz`, `.kml`, `.gpx`, `.csv`, UTM meters, WKT, and WhatsApp DMS **100% locally in browser RAM**, runs a zero-coordinate-upload public satellite pre-check (EU JRC 2020 Global Forest Cover v4 10m + Global Forest Watch 2021–2025 Tree Cover Loss 30m), and prints an **EUDR Article 9 geolocation and Article 10 risk assessment dossier PDF** sealed with a SHA-256 checksum.
 
@@ -106,6 +107,7 @@ node lint_traces_geojson.mjs fixtures/invalid/ --json
 - `fixtures/invalid/06_quoted_area_and_bad_country_name.geojson` — String `"Area": "5.25"` and `"ProducerCountry": "Brazil"` instead of `"BR"`.
 - `fixtures/invalid/07_6decimal_truncation_duplicate_collapse.geojson` — Micro-spaced vertices that collapse into consecutive duplicates at 6 decimals.
 - `fixtures/invalid/08_null_island_zero_coordinates.geojson` — `(0.0, 0.0)` Gulf of Guinea spreadsheet formula error.
+- `fixtures/invalid/09_overlapping_neighbor_polygons.geojson` — Two neighboring cooperative polygons with overlapping interior land area (`POLYGON_BOUNDARY_OVERLAP`).
 
 ---
 
