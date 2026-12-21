@@ -1,0 +1,63 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ProducerName": "Fazenda Reserva Hole",
+        "ProducerCountry": "BR",
+        "ProductionPlace": "Mato Grosso (BR)",
+        "Area": 98.4
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -55.62,
+              -12.55
+            ],
+            [
+              -55.61,
+              -12.55
+            ],
+            [
+              -55.61,
+              -12.54
+            ],
+            [
+              -55.62,
+              -12.54
+            ],
+            [
+              -55.62,
+              -12.55
+            ]
+          ],
+          [
+            [
+              -55.617,
+              -12.547
+            ],
+            [
+              -55.617,
+              -12.543
+            ],
+            [
+              -55.613,
+              -12.543
+            ],
+            [
+              -55.613,
+              -12.547
+            ],
+            [
+              -55.617,
+              -12.547
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

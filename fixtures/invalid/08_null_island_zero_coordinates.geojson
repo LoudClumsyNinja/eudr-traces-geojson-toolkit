@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ProducerName": "Empty Excel Formula Row",
+        "ProducerCountry": "CM",
+        "ProductionPlace": "Littoral (CM)",
+        "Area": 1.2
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0,
+          0.0
+        ]
+      }
+    }
+  ]
+}

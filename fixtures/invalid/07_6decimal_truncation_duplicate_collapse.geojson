@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ProducerName": "Micro Step GPS Track",
+        "ProducerCountry": "CO",
+        "ProductionPlace": "Tolima (CO)",
+        "Area": 12.0
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.2123451,
+              4.4123451
+            ],
+            [
+              -75.2123454,
+              4.4123453
+            ],
+            [
+              -75.208345,
+              4.412345
+            ],
+            [
+              -75.208345,
+              4.416345
+            ],
+            [
+              -75.2123451,
+              4.416345
+            ],
+            [
+              -75.2123451,
+              4.4123451
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

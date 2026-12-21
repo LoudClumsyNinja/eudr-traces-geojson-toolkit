@@ -1,0 +1,37 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ProducerName": "Open Clockwise Walk",
+        "ProducerCountry": "CI",
+        "ProductionPlace": "San Pedro (CI)",
+        "Area": 6.4
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -6.642345,
+              4.752345
+            ],
+            [
+              -6.642345,
+              4.756345
+            ],
+            [
+              -6.638345,
+              4.756345
+            ],
+            [
+              -6.638345,
+              4.752345
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

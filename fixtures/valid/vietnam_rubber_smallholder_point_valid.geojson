@@ -1,0 +1,22 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "PlotID": "VN-BP-01",
+        "ProducerName": "Binh Phuoc Smallholder Lot 4",
+        "ProducerCountry": "VN",
+        "ProductionPlace": "Binh Phuoc (VN)",
+        "Area": 1.85
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          106.892341,
+          11.748123
+        ]
+      }
+    }
+  ]
+}

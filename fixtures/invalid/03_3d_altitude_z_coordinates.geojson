@@ -1,0 +1,46 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ProducerName": "KML 3D Elevation Export",
+        "ProducerCountry": "PE",
+        "ProductionPlace": "Cajamarca (PE)",
+        "Area": 14.2
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -79.004123,
+              -5.145123,
+              1620.4
+            ],
+            [
+              -78.999812,
+              -5.145123,
+              1625.0
+            ],
+            [
+              -78.999812,
+              -5.141812,
+              1631.2
+            ],
+            [
+              -79.004123,
+              -5.141812,
+              1618.9
+            ],
+            [
+              -79.004123,
+              -5.145123,
+              1620.4
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

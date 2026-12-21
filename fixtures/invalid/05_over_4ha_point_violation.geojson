@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ProducerName": "Estate Over 4ha Point",
+        "ProducerCountry": "GH",
+        "ProductionPlace": "Ashanti (GH)",
+        "Area": 8.5
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -1.624321,
+          6.688123
+        ]
+      }
+    }
+  ]
+}

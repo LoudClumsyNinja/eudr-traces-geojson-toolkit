@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ProducerName": "Fazenda String Props",
+        "ProducerCountry": "Brazil",
+        "ProductionPlace": "Minas Gerais",
+        "Area": "5.2500"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -45.123456,
+          -21.543219
+        ]
+      }
+    }
+  ]
+}

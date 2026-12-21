@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ProducerName": "Swapped Axis Plot",
+        "ProducerCountry": "ID",
+        "ProductionPlace": "Riau (ID)",
+        "Area": 2.1
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.512345,
+          101.445123
+        ]
+      }
+    }
+  ]
+}

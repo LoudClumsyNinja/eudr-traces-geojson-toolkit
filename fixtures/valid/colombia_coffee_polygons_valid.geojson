@@ -1,0 +1,42 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "PlotID": "CO-HUI-01",
+        "ProducerName": "Finca El Mirador",
+        "ProducerCountry": "CO",
+        "ProductionPlace": "Pitalito, Huila (CO)",
+        "Area": 19.7465
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.612345,
+              2.192346
+            ],
+            [
+              -75.608123,
+              2.192346
+            ],
+            [
+              -75.608123,
+              2.196123
+            ],
+            [
+              -75.612345,
+              2.196123
+            ],
+            [
+              -75.612345,
+              2.192346
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}
