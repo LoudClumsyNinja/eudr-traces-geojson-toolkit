@@ -1,10 +1,11 @@
-# EU TRACES NT EUDR GeoJSON Specification v1.5 Toolkit, Linter & Test Fixtures
+# EU TRACES NT EUDR GeoJSON Specification v1.5 Toolkit, CLI Linters (Python & Node.js) & Test Fixtures (`v1.1.0`)
 
-Open-source technical reference, zero-dependency Python CLI schema linter (`lint_traces_geojson.py`), and canonical `valid/` vs. `invalid/` test fixtures for **Regulation (EU) 2023/1115 (EU Deforestation Regulation — EUDR)** geolocation submissions to the European Commission **EU TRACES NT** portal (**EUDR GeoJSON File Description v1.5**).
+Open-source technical reference, zero-dependency **Python 3.9+** (`lint_traces_geojson.py`) and **Node.js 18+ ESM** (`lint_traces_geojson.mjs`) CLI schema linters, origin exporter playbooks, and canonical `valid/` vs. `invalid/` test fixtures for **Regulation (EU) 2023/1115 (EU Deforestation Regulation — EUDR)** geolocation submissions to the European Commission **EU TRACES NT** portal (**EUDR GeoJSON File Description v1.5**).
 
-> **Need to convert non-GeoJSON supplier files (`.zip` ESRI Shapefiles, `.xlsx` Excel workbooks, `.kmz`/`.kml` Google Earth, `.gpx` Garmin tracks, Surveyor UTM meters, WhatsApp DMS), split inner-ring polygon holes, check EU JRC 2020 + GFW 2021–2025 satellite overlap, or print a 14-Step Article 10(2) Risk Assessment PDF?**
+> **Need to convert non-GeoJSON supplier files (`.zip` ESRI Shapefiles, Brazil SICAR/CAR, `.xlsx` Excel workbooks, `.kmz`/`.kml` Google Earth, `.gpx` Garmin tracks, Surveyor UTM meters, WhatsApp DMS), split inner-ring polygon holes, split `>200`-plot DDS batches, check EU JRC 2020 + GFW 2021–2025 satellite overlap, or print a 14-Step Article 10(2) Risk Assessment PDF?**
 > Use **[TraceGuard EUDR](https://trace-guard-eudr.com/)** — runs **100% locally inside browser RAM** (zero farm coordinates uploaded to any server; free `<=3`-plot `.GeoJSON` validation & clean export).
-> - Free Supplier Pre-Check Link: https://trace-guard-eudr.com/?ref=supplier
+> - Free Upstream Supplier Pre-Check Link (`EN`/`PT`/`ES`/`FR`/`DE`): https://trace-guard-eudr.com/?ref=supplier
+> - Brazil SICAR / CAR `.zip` Shapefile Guide (PT-BR): https://trace-guard-eudr.com/pt-conversor-geojson-eudr-sicar-car-sirgas-2000-brasil
 > - 280 Technical EUDR & TARIC Box 44 Guides: https://trace-guard-eudr.com/resources
 
 ---
@@ -13,10 +14,10 @@ Open-source technical reference, zero-dependency Python CLI schema linter (`lint
 
 1. [TRACES NT GeoJSON Validation Error Lookup Table (v1.5)](#1-traces-nt-geojson-validation-error-lookup-table-v15)
 2. [Critical Edge Cases Every Importer & ERP Developer Hits](#2-critical-edge-cases-every-importer--erp-developer-hits)
-3. [Convert Shapefile (.zip), KMZ, and Excel (.xlsx) to EUDR TRACES NT GeoJSON](#3-convert-shapefile-zip-kmz-and-excel-xlsx-to-eudr-traces-nt-geojson)
+3. [Origin Exporter Deep-Dive Guides (Brazil SICAR/CAR · Vietnam · Indonesia · West Africa · Andes)](#3-origin-exporter-deep-dive-guides)
 4. [TARIC C716 DDS Reference Number, Exemptions & Timeline Reference (Dec 30, 2026 & June 30, 2027)](#4-taric-c716-dds-reference-number-exemptions--timeline-reference)
-5. [Zero-Dependency Python CLI Linter & SOAP API V4 Test Fixtures](#5-zero-dependency-python-cli-linter--soap-api-v4-test-fixtures)
-6. [Multilingual Summaries (Deutsch · Français · Español)](#6-multilingual-summaries-deutsch--français--español)
+5. [Zero-Dependency Python & Node.js CLI Linters + SOAP API V4 Test Fixtures](#5-zero-dependency-python--nodejs-cli-linters--soap-api-v4-test-fixtures)
+6. [Multilingual Summaries (Deutsch · Français · Español · Português)](#6-multilingual-summaries-deutsch--français--español--português)
 
 ---
 
@@ -50,13 +51,10 @@ Cooperative Excel workbooks often contain blank formulas that evaluate to `0.000
 
 ---
 
-## 3. Convert Shapefile zip KMZ Excel xlsx to EUDR TRACES NT GeoJSON
+## 3. Origin Exporter Deep-Dive Guides
 
-Upstream suppliers in Brazil (SICAR/CAR), Vietnam, Indonesia, Côte d'Ivoire, Peru, and Colombia rarely deliver clean Spec v1.5 GeoJSON. Common raw formats include:
-
-1. **Zipped ESRI Shapefiles (`.zip` containing `.shp` + `.dbf` + `.prj`)** — often projected in UTM (`SIRGAS 2000 UTM Zone 21S–24S`, `WGS 84 UTM`) or legacy regional datums (`SAD69`, `Arc 1960`, `PSAD56` carrying `50–350 m` shift risk).
-2. **Microsoft Excel Workbooks (`.xlsx`) & European CSVs** — cover/instruction tabs, decimal commas (`-75,612345`), semicolons, or embedded WKT/UTM columns.
-3. **Google Earth (`.kmz` / `.kml`) & Garmin (`.gpx`)** — 3D altitude values, unclosed perimeter tracks, and self-intersecting bowties.
+1. **[Brazil SICAR / CAR `.zip` ESRI Shapefile to EUDR TRACES GeoJSON (`docs/BRAZIL_SICAR_CAR_SHAPEFILE_TO_EUDR_TRACES.md`)](docs/BRAZIL_SICAR_CAR_SHAPEFILE_TO_EUDR_TRACES.md)** — `SIRGAS 2000 UTM Zone 18S–25S` reprojection, legacy `SAD69` `50–90 m` datum shift warnings, splitting `Reserva Legal` / `APP` interior holes, `AREA_IMOVEL` vs. production `talhão`, and Sept 2026 cattle leather `HS 4101/4104/4107` exemption.
+2. **[Vietnam, Indonesia, West Africa & Andean Cooperative Playbook (`docs/VIETNAM_INDONESIA_WEST_AFRICA_EXPORTER_GUIDE.md`)](docs/VIETNAM_INDONESIA_WEST_AFRICA_EXPORTER_GUIDE.md)** — Smallholder `<= 4 ha` `Point` missing-`Area` (`4.0 ha` default) trap, multi-tab `.xlsx` & `.kmz`/`.gpx` perimeter track fixes, `<= 200`-plot DDS splitting, and personalized `?ref=supplier` free pre-check links.
 
 If you cannot upload confidential supplier lists to third-party cloud servers, **[TraceGuard EUDR](https://trace-guard-eudr.com/)** parses `.zip` Shapefiles, `.xlsx`, `.kmz`, `.kml`, `.gpx`, `.csv`, UTM meters, WKT, and WhatsApp DMS **100% locally in browser RAM**, runs a zero-coordinate-upload public satellite pre-check (EU JRC 2020 Global Forest Cover v4 10m + Global Forest Watch 2021–2025 Tree Cover Loss 30m), and prints an **EUDR Article 9 geolocation and Article 10 risk assessment dossier PDF** sealed with a SHA-256 checksum.
 
@@ -80,13 +78,20 @@ Under **Regulation (EU) 2023/1115**, **Regulation (EU) 2025/2650**, **Delegated 
 
 ---
 
-## 5. Zero-Dependency Python CLI Linter & SOAP API V4 Test Fixtures
+## 5. Zero-Dependency Python & Node.js CLI Linters + SOAP API V4 Test Fixtures
 
-### Run the Local Linter (`Python 3.9+`, Zero `pip` Packages Required)
+### A. Python CLI (`Python 3.9+`, Zero `pip` Packages Required)
 
 ```bash
-python lint_traces_geojson.py fixtures/valid/colombia_coffee_polygons_valid.geojson
+python lint_traces_geojson.py fixtures/valid/
 python lint_traces_geojson.py fixtures/invalid/
+```
+
+### B. Node.js / ESM CLI (`Node.js 18+`, Zero `npm` Dependencies, `--json` CI Mode)
+
+```bash
+node lint_traces_geojson.mjs fixtures/valid/
+node lint_traces_geojson.mjs fixtures/invalid/ --json
 ```
 
 ### Included `TRACES NT SOAP API V4 pre-flight GeoJSON validator test fixtures`
@@ -104,7 +109,7 @@ python lint_traces_geojson.py fixtures/invalid/
 
 ---
 
-## 6. Multilingual Summaries (Deutsch · Français · Español)
+## 6. Multilingual Summaries (Deutsch · Français · Español · Português)
 
 ### Deutsch — EU TRACES NT GeoJSON Prüfen & Reparieren (EUDR / Zoll C716)
 Ab dem **30. Dezember 2026** müssen große und mittlere EU-Unternehmen sowie **alle Holzimporteure (ehem. EUTR)** gültige 6-stellige WGS-84-GeoJSON-Geodaten in **EU TRACES NT** hochladen (TARIC-Code `C716`). Häufige Fehler sind Innenringe/Löcher, vertauschte Koordinatenachsen, 3D-Höhenwerte sowie `.zip`-Shapefiles oder `.xlsx`-Tabellen. Kostenlose Browser-RAM-Prüfung (ohne Daten-Upload) und 14-Schritte-Artikel-10-PDF: **[trace-guard-eudr.com](https://trace-guard-eudr.com/de-eudr-geojson-pruefen-reparieren-traces-nt)**.
@@ -114,6 +119,9 @@ Dès le **30 décembre 2026**, les importateurs européens (et tous les opérate
 
 ### Español — Convertir Shapefile, Excel, KMZ y GPX a GeoJSON EUDR TRACES NT
 A partir del **30 de diciembre de 2026**, EU TRACES NT rechaza polígonos abiertos, anillos internos (agujeros), coordenadas 3D, puntos mayores de 4 hectáreas y coordenadas UTM sin reproyectar a `EPSG:4326` (6 decimales). Herramienta 100 % en memoria del navegador (sin subir datos de proveedores) para reparar geometrías y generar el informe PDF de 14 pasos del Artículo 10(2): **[trace-guard-eudr.com](https://trace-guard-eudr.com/es-convertir-excel-kml-gpx-utm-a-geojson-eudr)**.
+
+### Português — Conversor Shapefile CAR / SICAR (`.zip`), Excel e KMZ para GeoJSON EUDR
+A partir de **30 de dezembro de 2026**, o portal **EU TRACES NT** exige arquivos `.GeoJSON` em `EPSG:4326` (WGS-84, 6 casas decimais, sem anéis internos de `APP` / `Reserva Legal` e até 200 talhões por DDS). Converta Shapefiles `.zip` (`SIRGAS 2000 UTM`), `.xlsx` e `.kmz` 100% na memória do seu navegador (zero upload de coordenadas): **[trace-guard-eudr.com](https://trace-guard-eudr.com/pt-conversor-geojson-eudr-sicar-car-sirgas-2000-brasil)**.
 
 ---
 

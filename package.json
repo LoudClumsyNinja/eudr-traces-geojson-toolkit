@@ -1,0 +1,35 @@
+{
+  "name": "eudr-traces-geojson-toolkit",
+  "version": "1.1.0",
+  "description": "Zero-dependency Node.js ESM & Python CLI validator + test fixtures for EU TRACES NT EUDR GeoJSON Specification v1.5 (Regulation EU 2023/1115)",
+  "type": "module",
+  "main": "./lint_traces_geojson.mjs",
+  "bin": {
+    "eudr-traces-lint": "./lint_traces_geojson.mjs"
+  },
+  "scripts": {
+    "test": "node lint_traces_geojson.mjs fixtures/valid"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "eudr",
+    "traces-nt",
+    "geojson",
+    "eu-2023-1115",
+    "taric-c716",
+    "shapefile",
+    "sicar",
+    "car-brasil",
+    "rdue",
+    "deforestation-regulation",
+    "gis"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LoudClumsyNinja/eudr-traces-geojson-toolkit.git"
+  },
+  "homepage": "https://trace-guard-eudr.com/",
+  "license": "MIT"
+}
